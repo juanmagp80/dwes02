@@ -1,0 +1,88 @@
+<mxfile host="app.diagrams.net" agent="ChatGPT">
+  <diagram id="insertar-flow" name="insertar">
+    <mxGraphModel dx="1239" dy="509" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="1450" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="inicio" parent="1" style="rounded=1;arcSize=40;whiteSpace=wrap;html=1;fillColor=#e4f2e7;strokeColor=#333333;fontSize=14;" value="Inicio: recibir datos POST" vertex="1">
+          <mxGeometry height="65" width="230" x="385" y="37.5" as="geometry" />
+        </mxCell>
+        <mxCell id="conexion" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf1fb;strokeColor=#333333;fontSize=14;" value="Conectar con la base de datos (PDO)" vertex="1">
+          <mxGeometry height="75" width="310" x="345" y="132.5" as="geometry" />
+        </mxCell>
+        <mxCell id="dconexion" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2d2;strokeColor=#333333;fontSize=14;" value="¿Conexión correcta?" vertex="1">
+          <mxGeometry height="95" width="250" x="375" y="247.5" as="geometry" />
+        </mxCell>
+        <mxCell id="errorconexion" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf1fb;strokeColor=#333333;fontSize=14;" value="Añadir error de conexión" vertex="1">
+          <mxGeometry height="80" width="280" x="50" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="residente" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf1fb;strokeColor=#333333;fontSize=14;" value="Validar residente: obligatorio y entero,&amp;nbsp;&lt;div&gt;comprobar existencia solo si hay conexión&lt;/div&gt;" vertex="1">
+          <mxGeometry height="105" width="470" x="260" y="507.5" as="geometry" />
+        </mxCell>
+        <mxCell id="campos" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf1fb;strokeColor=#333333;fontSize=14;" value="Validar solicitante, fecha, horas y observaciones&amp;nbsp;&lt;div&gt;(trim, formatos, calendario y límites de longitud)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="105" width="480" x="255" y="641" as="geometry" />
+        </mxCell>
+        <mxCell id="derrores" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2d2;strokeColor=#333333;fontSize=14;" value="¿Hay errores acumulados?" vertex="1">
+          <mxGeometry height="100" width="290" x="355" y="775" as="geometry" />
+        </mxCell>
+        <mxCell id="form" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf1fb;strokeColor=#333333;fontSize=14;" value="Incluir mostrar-form-insertar-visita.php&lt;div&gt;Mostrar errores y conservar datos válidos&lt;/div&gt;" vertex="1">
+          <mxGeometry height="100" width="350" x="35" y="960" as="geometry" />
+        </mxCell>
+        <mxCell id="insertar" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf1fb;strokeColor=#333333;fontSize=14;" value="Llamar a insertarVisitaJGP()" vertex="1">
+          <mxGeometry height="90" width="350" x="560" y="965" as="geometry" />
+        </mxCell>
+        <mxCell id="resultado" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2d2;strokeColor=#333333;fontSize=14;" value="¿Resultado de inserción?" vertex="1">
+          <mxGeometry height="100" width="270" x="600" y="1110" as="geometry" />
+        </mxCell>
+        <mxCell id="dup" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf1fb;strokeColor=#333333;fontSize=14;" value="−2: visita duplicada.&lt;div&gt;Informar y volver al formulario&lt;/div&gt;" vertex="1">
+          <mxGeometry height="90" width="300" x="110" y="1285" as="geometry" />
+        </mxCell>
+        <mxCell id="fallo" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaf1fb;strokeColor=#333333;fontSize=14;" value="−1: error general.&lt;div&gt;Informar y volver al formulario&lt;/div&gt;" vertex="1">
+          <mxGeometry height="90" width="300" x="500" y="1285" as="geometry" />
+        </mxCell>
+        <mxCell id="exito" parent="1" style="rounded=1;arcSize=40;whiteSpace=wrap;html=1;fillColor=#e4f2e7;strokeColor=#333333;fontSize=14;" value="ID generado&lt;div&gt;Mostrar confirmación&lt;/div&gt;" vertex="1">
+          <mxGeometry height="90" width="180" x="835" y="1285" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="inicio" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=12;" target="conexion" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="conexion" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=12;" target="dconexion" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="dconexion" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=12;" target="errorconexion" value="No">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="dconexion" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=12;" target="residente" value="Sí">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="errorconexion" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=12;" target="residente" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="residente" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=12;" target="campos" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="campos" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=12;" target="derrores" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="derrores" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=12;" target="form" value="Sí: hay errores">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="derrores" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=12;" target="insertar" value="No: sin errores">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="insertar" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=12;" target="resultado" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="resultado" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=12;" target="dup" value="−2: duplicada">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" edge="1" parent="1" source="resultado" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=12;" target="fallo" value="−1: error general">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" edge="1" parent="1" source="resultado" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#333333;fontSize=12;" target="exito" value="ID generado">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
