@@ -80,18 +80,11 @@ if ($observaciones === null) {
     $observaciones = '';
 } else {
     $observaciones = trim($observaciones);
-    
-       if (mb_strlen($observaciones) > 200) {
-    $errores[] = 'Las observaciones no pueden superar los 200 caracteres';
+    if (mb_strlen($observaciones) > 200) {
+        $errores[] = 'Las observaciones no pueden superar los 200 caracteres';
+    }
 }
-            $errores[] = $errorObservaciones;
-        }
-    
-
-
-
 ?>
-
 
 <!DOCTYPE html>
 <html lang="es">
