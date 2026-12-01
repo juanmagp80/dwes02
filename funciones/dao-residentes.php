@@ -75,7 +75,7 @@ FROM visitas as v left join residentes as r on v.residente_id=r.id
 WHERE (v.id = :id_visita)';
 
         $sentencia = $pdo->prepare($sql);
-        $sentencia->execute([$id_visita]);
+        $sentencia->execute([':id_visita' => $id_visita]);
         $visita = $sentencia->fetch(PDO::FETCH_ASSOC);
         if ($visita === false) {
             return 0;
