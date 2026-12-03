@@ -80,11 +80,27 @@ if ($observaciones === null) {
     $observaciones = '';
 } else {
     $observaciones = trim($observaciones);
-    if (mb_strlen($observaciones) > 200) {
-        $errores[] = 'Las observaciones no pueden superar los 200 caracteres';
+}
+       if (mb_strlen($observaciones) > 200) {
+    $errores[] = 'Las observaciones no pueden superar los 200 caracteres';
+}
+if ($pdo !== false && $errores ===[]){
+   $registrosModificados = modificarVisitaJGP($pdo, $idVisita, $inicio, $fin, $observaciones);
+   if ($registrosModificados === -1) {
+        $errores[] = 'No se ha podido modificar la visita';
+    } elseif ($registrosModificados === 1) {
+        $mensaje = 'La visita se ha modificado correctamente';
+    }
+    elseif ($registrosModificados === 0) {
+        $mensaje = 'No se ha cambiado nada porque los datos eran los mismos';
     }
 }
+    
+
+
+
 ?>
+
 
 <!DOCTYPE html>
 <html lang="es">
@@ -97,21 +113,26 @@ if ($observaciones === null) {
 
 <body>
     <h1>Resultado de la modificación</h1>
-
+<?php if ($errores !== []): ?>
     <h2>No se ha podido modificar la visita</h2>
     <ul id="errores">
-        <li></li>
+        <?php foreach ($errores as $error) : ?>
+            <li><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></li>
+        <?php endforeach; ?>
     </ul>
+    <?php endif; ?>
+                    
 
+<?php if ($errores === []): ?>
     <div id="resultado">
-        <p>Registros modificados: <span id="registros_modificados"></span></p>
-        <p></p>
+        <p>Registros modificados: <span id="registros_modificados"><?= htmlspecialchars($registrosModificados, ENT_QUOTES, 'UTF-8') ?></span></p>
+        <p><?= htmlspecialchars($mensaje, ENT_QUOTES, 'UTF-8') ?></p>
     </div>
-
+    <?php endif; ?>
     <a id="enlace_listado" href="../index.php">Ver las visitas</a>
 
     <hr>
-    <footer id="autor"></footer>
+    <footer id="autor">Juan Manuel Garrido Portillo</footer>
 </body>
 
 </html>

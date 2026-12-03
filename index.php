@@ -141,7 +141,7 @@ $visitas = obtenerVisitasJGP($pdo, $inicioAplicado, $finAplicado);
                                 <button type="submit">Modificar</button>
                             </form>
                             <form class="form_eliminar" action="eliminar/confirma-eliminar-visita.php" method="post">
-                                <input type="hidden" name="id" value="">
+                                <input type="hidden" name="id" value="<?= htmlspecialchars($visita['id']) ?>">
                                 <button type="submit">Eliminar</button>
                             </form>
                         </td>
