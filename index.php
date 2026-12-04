@@ -128,8 +128,8 @@ $visitas = obtenerVisitasJGP($pdo, $inicioAplicado, $finAplicado);
         <p id="error_visitas">No se han podido cargar las visitas</p>
     <?php endif; ?>
     <?php
+    // Comprobamos si la consulta no ha devuelto ninguna visita.
     if ($visitas === []): ?>
-        // Comprobamos si la consulta no ha devuelto ninguna visita.
         <p id="sin_visitas">No existen visitas</p>
     <?php endif; ?>
     <?php

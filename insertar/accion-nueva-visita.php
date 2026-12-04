@@ -170,12 +170,11 @@ if ($errores === [] && $pdo !== false) {
         $idVisita = $resultadoInsercion;
     }
 }
-?>
 /*
-* Si se ha producido algún error, volvemos a mostrar el formulario
-* para que podamos corregir los datos y detenemos este archivo.
-*/
-<?php if ($errores !== []) {
+ * Si se ha producido algún error, volvemos a mostrar el formulario
+ * para que podamos corregir los datos y detenemos este archivo.
+ */
+if ($errores !== []) {
     require_once __DIR__ . '/mostrar-form-insertar-visita.php';
     exit;
 }
