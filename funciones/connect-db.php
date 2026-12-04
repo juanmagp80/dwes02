@@ -1,6 +1,10 @@
 <?php
 require_once __DIR__ . '/../conf/db.php';
-
+/**
+ * Establece una conexión con la base de datos.
+ *
+ * @return PDO|false Devuelve el objeto PDO si la conexión se realiza correctamente o false si se produce un error.
+ */
 function conectarJGP(): PDO|false
 {
     try {

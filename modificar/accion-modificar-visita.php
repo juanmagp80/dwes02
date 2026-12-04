@@ -12,22 +12,23 @@ if ($pdo === false) {
     $errores[] = 'No se ha podido conectar con la base de datos';
 }
 $idVisita = filter_input(INPUT_POST, 'id');
-if ($idVisita === null || $idVisita === ''){
+if ($idVisita === null || $idVisita === '') {
     $errores[] = 'No se ha recibido el identificador de la visita';
-    
-}else {
- $idVisita = filter_var($idVisita, FILTER_VALIDATE_INT);
-    if ($idVisita === false){
-        $errores[] = 'El indentificador de la visita no es un entero válido';
+} else {
+    $idVisita = filter_var($idVisita, FILTER_VALIDATE_INT);
+    if ($idVisita === false) {
+        $errores[] = 'El identificador de la visita no es un entero válido';
+    } else {
+        if ($pdo !== false) {
+            $visitaExiste = esVisitaExistenteJGP($pdo, $idVisita);
+
+            if ($visitaExiste === false) {
+                $errores[] = 'La visita no existe';
+            } elseif ($visitaExiste === -1) {
+                $errores[] = 'No se ha podido comprobar si la visita existe';
+            }
+        }
     }
-else {
-    $visitaExiste = esVisitaExistenteJGP($pdo, $idVisita) ;
-   if ($visitaExiste === false){
-        $errores[] = 'La visita no existe';
-    } elseif ($visitaExiste === -1){
-        $errores[] = 'No se ha podido comprobar si la visita existe';
-    }
-}
 }
 $inicio = filter_input(INPUT_POST, 'inicio');
 if ($inicio === null) {
@@ -81,21 +82,20 @@ if ($observaciones === null) {
 } else {
     $observaciones = trim($observaciones);
 }
-       if (mb_strlen($observaciones) > 200) {
+if (mb_strlen($observaciones) > 200) {
     $errores[] = 'Las observaciones no pueden superar los 200 caracteres';
 }
-if ($pdo !== false && $errores ===[]){
-   $registrosModificados = modificarVisitaJGP($pdo, $idVisita, $inicio, $fin, $observaciones);
-   if ($registrosModificados === -1) {
+if ($pdo !== false && $errores === []) {
+    $registrosModificados = modificarVisitaJGP($pdo, $idVisita, $inicio, $fin, $observaciones);
+    if ($registrosModificados === -1) {
         $errores[] = 'No se ha podido modificar la visita';
     } elseif ($registrosModificados === 1) {
         $mensaje = 'La visita se ha modificado correctamente';
-    }
-    elseif ($registrosModificados === 0) {
+    } elseif ($registrosModificados === 0) {
         $mensaje = 'No se ha cambiado nada porque los datos eran los mismos';
     }
 }
-    
+
 
 
 
@@ -113,21 +113,21 @@ if ($pdo !== false && $errores ===[]){
 
 <body>
     <h1>Resultado de la modificación</h1>
-<?php if ($errores !== []): ?>
-    <h2>No se ha podido modificar la visita</h2>
-    <ul id="errores">
-        <?php foreach ($errores as $error) : ?>
-            <li><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></li>
-        <?php endforeach; ?>
-    </ul>
+    <?php if ($errores !== []): ?>
+        <h2>No se ha podido modificar la visita</h2>
+        <ul id="errores">
+            <?php foreach ($errores as $error) : ?>
+                <li><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></li>
+            <?php endforeach; ?>
+        </ul>
     <?php endif; ?>
-                    
 
-<?php if ($errores === []): ?>
-    <div id="resultado">
-        <p>Registros modificados: <span id="registros_modificados"><?= htmlspecialchars($registrosModificados, ENT_QUOTES, 'UTF-8') ?></span></p>
-        <p><?= htmlspecialchars($mensaje, ENT_QUOTES, 'UTF-8') ?></p>
-    </div>
+
+    <?php if ($errores === []): ?>
+        <div id="resultado">
+            <p>Registros modificados: <span id="registros_modificados"><?= htmlspecialchars($registrosModificados, ENT_QUOTES, 'UTF-8') ?></span></p>
+            <p><?= htmlspecialchars($mensaje, ENT_QUOTES, 'UTF-8') ?></p>
+        </div>
     <?php endif; ?>
     <a id="enlace_listado" href="../index.php">Ver las visitas</a>
 

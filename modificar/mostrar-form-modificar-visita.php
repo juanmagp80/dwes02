@@ -96,7 +96,7 @@ if ($pdo === false) {
     <?php endif; ?>
 
     <hr>
-    <footer id="autor"></footer>
+    <footer id="autor">Juan Manuel Garrido Portillo</footer>
 </body>
 
 </html>

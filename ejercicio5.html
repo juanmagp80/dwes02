@@ -8,19 +8,261 @@
 </head>
 
 <body>
-    <h1>Autor/a: INDICAR NOMBRE Y APELLIDOS - Ejercicio 5 - Tarea 2</h1>
+    <h1>Autor/a: Juan Manuel Garrido Portillo - Ejercicio 5 - Tarea 2</h1>
+
+    <!-- EJERCICIO 5.1 -->
 
     <h2>5.1. PDO y el cambio de gestor de base de datos</h2>
-    <p>Escribe aquí tu respuesta...</p>
+
+    <h3>1. ¿Qué archivos y qué líneas tendría que cambiar?</h3>
+
+    <p>
+        Para cambiar de MySQL a PostgreSQL tendría que modificar principalmente
+        el archivo <code>conf/db.php</code>, cambiando el DSN
+        (<code>DB_DSN</code>) para indicar el nuevo gestor, además del puerto
+        y los datos de conexión si fueran diferentes.
+    </p>
+
+    <p>
+        También tendría que revisar las consultas SQL de
+        <code>dao-residentes.php</code>, porque algunas funciones utilizadas
+        en MySQL pueden no funcionar igual en PostgreSQL.
+    </p>
+
+    <p>
+        El archivo <code>connect-db.php</code> apenas necesitaría cambios,
+        ya que PDO permite trabajar con distintos gestores utilizando
+        prácticamente la misma forma de conexión, siempre que esté instalado
+        el controlador correspondiente.
+    </p>
+
+    <p>
+        Tampoco tendría que cambiar los formularios ni la mayoría de los
+        archivos que utilizan las funciones del DAO, porque seguirían
+        llamando a las mismas funciones.
+    </p>
+
+    <h3>2. ¿Qué función SQL propia de MySQL utilizo?</h3>
+
+    <p>
+        En mi archivo <code>dao-residentes.php</code> utilizo la función
+        <code>TIME_FORMAT()</code>, que sirve para mostrar las horas solamente
+        con las horas y los minutos, sin los segundos. Esta función es propia
+        de MySQL y tendría que cambiarla si utilizara PostgreSQL, porque no
+        funciona de la misma manera en los dos gestores.
+    </p>
+
+    <p><strong>Código de funciones/dao-residentes.php:</strong></p>
+
+    <pre><code>TIME_FORMAT(inicio, "%H:%i") as inicio,
+TIME_FORMAT(fin, "%H:%i") fin</code></pre>
+
+    <h3>3. ¿Qué cambiaría si hubiera utilizado mysqli?</h3>
+
+    <p>
+        Si hubiera utilizado las funciones <code>mysqli_*</code>, cambiar de
+        MySQL a PostgreSQL sería mucho más complicado, porque mysqli está
+        pensado únicamente para trabajar con MySQL. Tendría que cambiar la
+        conexión y adaptar las consultas y las funciones utilizadas para
+        acceder a la base de datos. En cambio, con PDO puedo trabajar con
+        distintos gestores cambiando la configuración de conexión y
+        adaptando solamente las partes que no sean compatibles.
+    </p>
+
+
+    <!-- EJERCICIO 5.2 -->
 
     <h2>5.2. Inyección SQL</h2>
-    <p>Escribe aquí tu respuesta...</p>
+
+    <h3>1. ¿Qué valor podría introducir alguien para modificar la consulta?</h3>
+
+    <p>
+        Un usuario podría introducir el siguiente valor en el campo de fecha:
+    </p>
+
+    <pre><code>2026-01-01' OR '1'='1</code></pre>
+
+    <p>
+        La consulta que llegaría a MySQL sería:
+    </p>
+
+    <pre><code>SELECT * FROM visitas WHERE fecha >= '2026-01-01' OR '1'='1'</code></pre>
+
+    <p>
+        De esta forma se modifica la consulta original, porque la condición
+        '1'='1' siempre es verdadera y podría mostrar todas las visitas.
+    </p>
+
+    <h3>2. ¿Qué parte de mi código evita este problema?</h3>
+
+    <p>
+        En mi función <code>obtenerVisitasJGP()</code>, del archivo
+        <code>funciones/dao-residentes.php</code>, utilizo una consulta
+        preparada con <code>prepare()</code> y después envío los valores
+        mediante <code>execute()</code>.
+    </p>
+
+    <p><strong>Código de funciones/dao-residentes.php:</strong></p>
+
+    <pre><code>$sentencia = $pdo->prepare($sql);
+$sentencia->execute([
+    ':fecha_inicio' => $fecha_inicio,
+    ':fecha_fin' => $fecha_fin
+]);</code></pre>
+
+    <p>
+        De esta forma, los datos introducidos por el usuario se tratan como
+        valores y no como instrucciones SQL. Así se evita que alguien pueda
+        modificar la consulta introduciendo código SQL en el campo de fecha.
+    </p>
+
+    <h3>3. ¿Por qué siguen siendo obligatorias las consultas preparadas?</h3>
+
+    <p>
+        Aunque en mi <code>index.php</code> compruebo que la fecha tenga el
+        formato correcto, eso no sustituye a las consultas preparadas.
+        Las validaciones sirven para comprobar que los datos sean correctos,
+        mientras que las consultas preparadas evitan que los datos introducidos
+        se interpreten como instrucciones SQL. Por eso es necesario utilizar
+        ambas medidas para proteger la aplicación.
+    </p>
+
+
+    <!-- EJERCICIO 5.3 -->
 
     <h2>5.3. Una sola visita por residente y día</h2>
-    <p>Escribe aquí tu respuesta...</p>
+
+    <h3>1. ¿Qué ocurre cuando se intenta registrar una segunda visita para el mismo residente el mismo día?</h3>
+
+    <p>
+        Cuando se intenta registrar una segunda visita para el mismo residente
+        y la misma fecha, MySQL detecta que ya existe un registro con esos
+        datos debido a la restricción UNIQUE y no permite insertar otro igual.
+        Se produce un error de duplicado que llega a la función
+        <code>insertarVisitaJGP()</code>.
+    </p>
+
+    <p>
+        En mi función se comprueba si el código del error es 1062, que
+        corresponde a una entrada duplicada. En ese caso devuelve -2.
+        Después, en <code>accion-nueva-visita.php</code>, se comprueba
+        ese resultado y se muestra al usuario el mensaje de que ya existe
+        una visita para ese residente y fecha.
+    </p>
+
+    <p><strong>Código de funciones/dao-residentes.php:</strong></p>
+
+    <pre><code>} catch (PDOException $e) {
+    if (isset($e->errorInfo[1]) && (int) $e->errorInfo[1] === 1062) {
+        return -2;
+    } else {
+        return -1;
+    }
+}</code></pre>
+
+    <p><strong>Código de insertar/accion-nueva-visita.php:</strong></p>
+
+    <pre><code>if ($resultadoInsercion === -1) {
+    $errores[] = 'No se ha podido completar la inserción';
+} elseif ($resultadoInsercion === -2) {
+    $errores[] = 'Ya existe una visita para ese residente y fecha';
+} else {
+    $idVisita = $resultadoInsercion;
+}</code></pre>
+
+    <h3>2. ¿Qué podría pasar si se hiciera un SELECT antes del INSERT?</h3>
+
+    <p>
+        Si se hiciera primero un SELECT para comprobar si existe una visita,
+        podría ocurrir que recepción y enfermería intentaran registrar una
+        visita al mismo tiempo. Las dos podrían comprobar que todavía no
+        existe ninguna y después intentar insertar los datos.
+    </p>
+
+    <p>
+        De esta forma podrían acabar registrándose dos visitas iguales si
+        no existiera una restricción UNIQUE. En cambio, con UNIQUE es la
+        propia base de datos la que controla que no se repitan los registros,
+        aunque dos personas intenten introducirlos al mismo tiempo.
+    </p>
+
+
+    <!-- EJERCICIO 5.4 -->
 
     <h2>5.4. ¿Y si la base de datos no está?</h2>
-    <p>Escribe aquí tu respuesta...</p>
+
+    <h3>1. Captura de pantalla</h3>
+    <img src="fallobasedatos.png" alt="Error de conexión con la base de datos al detener MySQL" width="700">
+
+    <p>
+        He detenido MySQL desde el panel de control de XAMPP, dejando Apache
+        arrancado, y he abierto la dirección
+        <code>http://localhost/dwes02/index.php</code>.
+    </p>
+
+    <p>
+        En el navegador aparece el mensaje de que no se ha podido conectar
+        con la base de datos.
+    </p>
+
+    <!-- INSERTAR AQUÍ LA CAPTURA DE PANTALLA REAL -->
+
+    <h3>2. ¿Qué recorrido hace el código hasta llegar a esa pantalla?</h3>
+
+    <p>
+        Primero, mi archivo <code>index.php</code> llama a la función
+        <code>conectarJGP()</code> para intentar establecer la conexión
+        con la base de datos.
+    </p>
+
+    <p>
+        Como MySQL está detenido, PDO no puede establecer la conexión y
+        se produce una excepción. La función <code>conectarJGP()</code>
+        captura esa excepción mediante el bloque catch y devuelve
+        <code>false</code>.
+    </p>
+
+    <p>
+        Después, en <code>index.php</code>, se comprueba si la conexión
+        devuelve false. Como es así, se muestra el mensaje
+        «No se ha podido conectar con la base de datos» y se utiliza
+        <code>exit</code> para detener la ejecución del archivo.
+    </p>
+
+    <p><strong>Código de funciones/connect-db.php:</strong></p>
+
+    <pre><code>try {
+    $conexion = new PDO(DB_DSN, DB_USER, DB_PASSWORD);
+    $conexion->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    return $conexion;
+} catch (PDOException $e) {
+    return false;
+}</code></pre>
+
+    <p><strong>Código de index.php:</strong></p>
+
+    <pre><code>$pdo = conectarJGP();
+if ($pdo === false) {
+    echo ('No se ha podido conectar con la base de datos');
+    exit;
+}</code></pre>
+
+    <h3>3. ¿Por qué no es buena idea mostrar el mensaje de la excepción de PDO?</h3>
+
+    <p>
+        No es buena idea mostrar directamente el mensaje de la excepción
+        porque puede contener información interna de la aplicación, como
+        datos de conexión, nombres de la base de datos o detalles de las
+        consultas. Esa información podría ayudar a otras personas a encontrar
+        fallos de seguridad.
+    </p>
+
+    <p>
+        Por eso es mejor mostrar al usuario un mensaje general indicando
+        que no se ha podido conectar con la base de datos, sin enseñar
+        los detalles internos del error.
+    </p>
+
 </body>
 
 </html>
